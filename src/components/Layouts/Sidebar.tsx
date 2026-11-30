@@ -151,6 +151,19 @@ const Sidebar = () => {
                                         </li>
                                     )}
 
+                                    {/* ================= GYM TRAINERS ================= */}
+                                    {hasPermission('TRAINERS_VIEW') && (
+                                        <li className="nav-item">
+                                            <NavLink to="/trainers" className="group" onClick={() => toggleMenu('')}>
+                                                <div className="flex items-center">
+                                                    <span className="ltr:pl-3 rtl:pr-3 sidebartext">
+                                                        {t('Gym Trainers')}
+                                                    </span>
+                                                </div>
+                                            </NavLink>
+                                        </li>
+                                    )}
+
                                     {/* ================= TICKETS ================= */}
                                     {hasPermission('TICKETS_VIEW') && (
                                         <li className="nav-item">
