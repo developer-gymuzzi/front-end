@@ -44,6 +44,10 @@ type TrainerDetail = TrainerRow & {
     lastLogin: string | null;
     referralCode?: string;
     referredCount: number;
+    wallet: number;
+    coins: number;
+    totalEarnings: number;
+    qrReady: boolean;
     reviewedBy: { name: string; email: string } | null;
     documents: TrainerDocument[];
 };
@@ -186,6 +190,12 @@ const TrainerDetailPanel = ({
                             <dd>
                                 {detail.referralCode || '---'} ({detail.referredCount} referred)
                             </dd>
+                            <dt className="text-gray-500">Wallet</dt>
+                            <dd>₹{(detail.wallet ?? 0).toLocaleString('en-IN')}</dd>
+                            <dt className="text-gray-500">Total earned</dt>
+                            <dd>₹{(detail.totalEarnings ?? 0).toLocaleString('en-IN')}</dd>
+                            <dt className="text-gray-500">Coins</dt>
+                            <dd>{detail.coins ?? 0}</dd>
                         </dl>
 
                         <div>

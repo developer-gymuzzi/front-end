@@ -211,7 +211,18 @@ export default function PaymentRequestList() {
                                           <tr key={item._id} className="border-b hover:bg-gray-50">
                                               <td>{serial}</td>
                                                <td>{item.user?._id || '---'}</td>
-                                              <td>{item.user?.name || '---'}</td>
+                                              <td>
+                                                  {item.user?.name || '---'}
+                                                  {item.user?.role && (
+                                                      <span
+                                                          className={`ml-2 px-2 py-0.5 rounded text-xs font-medium ${
+                                                              item.user.role === 'trainer' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'
+                                                          }`}
+                                                      >
+                                                          {item.user.role === 'trainer' ? 'Trainer' : 'Gym owner'}
+                                                      </span>
+                                                  )}
+                                              </td>
                                               <td>{item.user?.email || '---'}</td>
                                              
 
@@ -221,6 +232,11 @@ export default function PaymentRequestList() {
                                                       <span className="text-sm font-semibold text-gray-700">
                                                           {primaryAcc.bankName} <br />
                                                           <span className="text-xs text-gray-500">{primaryAcc.accountNo}</span>
+                                                      </span>
+                                                  ) : item.userUpi ? (
+                                                      <span className="text-sm font-semibold text-gray-700">
+                                                          UPI <br />
+                                                          <span className="text-xs text-gray-500">{item.userUpi}</span>
                                                       </span>
                                                   ) : (
                                                       '---'
@@ -337,7 +353,8 @@ export default function PaymentRequestList() {
                                 <h3 className="text-[#113354] font-semibold text-sm mb-2">User Details</h3>
                                 <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm">
                                     <p className="font-medium text-gray-800">{selectedItem.user?.name}</p>
-                                    <p className="text-xs text-gray-500 mt-1">{selectedItem.user?.role}</p>
+                                    <p className="text-xs text-gray-500 mt-1">{selectedItem.user?.role === 'trainer' ? 'Gym trainer' : selectedItem.user?.role === 'gym_owner' ? 'Gym owner' : selectedItem.user?.role}</p>
+                                    {selectedItem.userUpi && <p className="text-xs text-gray-700 mt-1">UPI: <b>{selectedItem.userUpi}</b></p>}
                                     <p className="text-xs text-gray-500 mt-1">Registered: {new Date(selectedItem.user?.createdAt).toLocaleDateString()}</p>
                                 </div>
                             </div>

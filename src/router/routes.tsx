@@ -33,6 +33,7 @@ const AdminRequest = lazy(() => import('../pages/Requests/adminList'));
 const AllNotificationsPage = lazy(() => import('../pages/AllNotificationsPage'));
 const Topup = lazy(() => import('../pages/Top-up/list'));
 const RewardSettings = lazy(() => import('../pages/Setting/Rewards'));
+const TrainerSettings = lazy(() => import('../pages/Setting/TrainerSettings'));
 const ManageTrainers = lazy(() => import('../pages/Trainers/ManageTrainers'));
 
 const routes = [
@@ -247,6 +248,15 @@ const routes = [
         element: (
             <ProtectedRoute allowedRoles={['admin']}>
                 <RewardSettings />
+            </ProtectedRoute>
+        ),
+        layout: 'default',
+    },
+    {
+        path: '/trainer-settings',
+        element: (
+            <ProtectedRoute allowedRoles={['admin']}>
+                <TrainerSettings />
             </ProtectedRoute>
         ),
         layout: 'default',
