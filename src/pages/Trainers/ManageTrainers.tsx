@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import { Badge } from 'antd';
 import { Check, Eye, FileText, Search, X, Ban, RotateCcw } from 'lucide-react';
 import { getApiError } from '../../utils/apiError';
+import TrainerReviews, { TrainerRating } from './TrainerReviews';
 
 /* ================= TYPES ================= */
 
@@ -48,6 +49,8 @@ type TrainerDetail = TrainerRow & {
     coins: number;
     totalEarnings: number;
     qrReady: boolean;
+    /** Users' ratings (visible reviews only) */
+    rating?: TrainerRating;
     reviewedBy: { name: string; email: string } | null;
     documents: TrainerDocument[];
 };
@@ -131,6 +134,14 @@ const TrainerDetailPanel = ({
             active = false;
         };
     }, [trainerId, onClose]);
+
+    // After a review is hidden / shown again: refresh the average without the skeleton
+    const reloadRating = useCallback(() => {
+        axios
+            .get(`${API}/${trainerId}`, { headers: authHeaders() })
+            .then(({ data }) => setDetail(data.data))
+            .catch(() => {});
+    }, [trainerId]);
 
     return (
         <div className="fixed inset-0 z-[999] flex justify-end bg-black/40" onClick={onClose}>
@@ -232,6 +243,16 @@ const TrainerDetailPanel = ({
                                 </div>
                             )}
                         </div>
+
+                        {detail.status === 'approved' && (
+                            <TrainerReviews
+                                trainerId={detail._id}
+                                rating={detail.rating}
+                                canManage={hasPermission('TRAINER_REVIEWS_MANAGE')}
+                                confirmColor={confirmColor}
+                                onChanged={reloadRating}
+                            />
+                        )}
 
                         <div className="flex flex-wrap gap-3 border-t pt-4">
                             {detail.status === 'pending' && hasPermission('TRAINERS_APPROVE') && (
