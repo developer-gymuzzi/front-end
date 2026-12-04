@@ -82,9 +82,15 @@ export default function PaymentRequestList() {
             const confirmMsg = type === 'approve' ? 'Approve this request?' : 'Reject this request?';
             const successMsg = type === 'approve' ? 'Request Approved!' : 'Request Rejected!';
 
+            // Approve: optional bank UTR / UPI reference of the manual payout.
+            // Reject: optional reason. Both are shown to the gym owner / trainer.
             const result = await Swal.fire({
                 title: confirmMsg,
                 icon: 'question',
+                input: 'text',
+                inputLabel: type === 'approve' ? 'Payout reference (UTR / UPI ref), optional' : 'Reason (shown to the owner / trainer), optional',
+                inputPlaceholder: type === 'approve' ? 'e.g. UTR 412345678901' : 'e.g. Bank account name does not match',
+                inputAttributes: { maxlength: type === 'approve' ? '100' : '300' },
                 showCancelButton: true,
                 confirmButtonText: 'Yes',
                 cancelButtonText: 'Cancel',
@@ -95,7 +101,9 @@ export default function PaymentRequestList() {
 
             setActionLoading(id);
 
-            const response = await axios.post(api, {}, { headers: { token } });
+            const note = String(result.value || '').trim();
+            const body = type === 'approve' ? { reference: note } : { reason: note };
+            const response = await axios.post(api, body, { headers: { token } });
             const data = response?.data;
 
             if (data?.success === 1) {
@@ -257,6 +265,14 @@ export default function PaymentRequestList() {
                                                   >
                                                       {item.status}
                                                   </span>
+                                                  {item.status === 'Rejected' && item.rejectionReason && (
+                                                      <div className="text-xs text-gray-500 mt-1 max-w-[180px] truncate" title={item.rejectionReason}>
+                                                          {item.rejectionReason}
+                                                      </div>
+                                                  )}
+                                                  {item.status === 'Approved' && item.payoutReference && (
+                                                      <div className="text-xs text-gray-500 mt-1">Ref: {item.payoutReference}</div>
+                                                  )}
                                               </td>
 
                                               <td>{new Date(item.createdAt).toLocaleDateString()}</td>
@@ -395,6 +411,16 @@ export default function PaymentRequestList() {
                                     <p className="text-sm">
                                         <strong>User Wallet:</strong> ₹{selectedItem.user?.wallet}
                                     </p>
+                                    {selectedItem.rejectionReason && (
+                                        <p className="text-sm">
+                                            <strong>Rejection reason:</strong> {selectedItem.rejectionReason}
+                                        </p>
+                                    )}
+                                    {selectedItem.payoutReference && (
+                                        <p className="text-sm">
+                                            <strong>Payout reference:</strong> {selectedItem.payoutReference}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
 

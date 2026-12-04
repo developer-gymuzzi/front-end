@@ -35,6 +35,7 @@ const Topup = lazy(() => import('../pages/Top-up/list'));
 const RewardSettings = lazy(() => import('../pages/Setting/Rewards'));
 const TrainerSettings = lazy(() => import('../pages/Setting/TrainerSettings'));
 const ManageTrainers = lazy(() => import('../pages/Trainers/ManageTrainers'));
+const TrainerActivity = lazy(() => import('../pages/Trainers/TrainerActivity'));
 
 const routes = [
     {
@@ -239,6 +240,15 @@ const routes = [
         element: (
             <ProtectedRoute allowedRoles={['admin']}>
                 <ManageTrainers />
+            </ProtectedRoute>
+        ),
+        layout: 'default',
+    },
+    {
+        path: '/trainer-sessions',
+        element: (
+            <ProtectedRoute allowedRoles={['admin']}>
+                <TrainerActivity />
             </ProtectedRoute>
         ),
         layout: 'default',

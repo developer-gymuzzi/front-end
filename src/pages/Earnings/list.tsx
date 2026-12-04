@@ -48,6 +48,10 @@ interface ApiStats {
     totalGymEarnings: number;
     totalAdminEarnings: number;
     totalTransactions: number;
+    // Paid trainer sessions, reported separately from the gym payment list
+    totalTrainerEarnings?: number;
+    totalTrainerCommission?: number;
+    totalTrainerTransactions?: number;
 }
 
 interface PaginationInfo {
@@ -132,6 +136,7 @@ const EarningsDashboard = () => {
 
             // 2️⃣ 🔥 Update real-time totals
             setApiStats((prev) => ({
+                ...prev,
                 totalGymEarnings: prev.totalGymEarnings + newTxn.gymOwnerReceives,
                 totalAdminEarnings: prev.totalAdminEarnings + newTxn.adminCommission,
                 totalTransactions: prev.totalTransactions + 1,
@@ -236,6 +241,27 @@ const EarningsDashboard = () => {
                 <div className="bg-white rounded-lg shadow p-6">
                     <p className="text-sm text-gray-600">Avg Commission</p>
                     <p className="text-2xl font-bold">{stats.avgCommission.toFixed(1)}%</p>
+                </div>
+            </div>
+
+            {/* Trainer sessions are paid outside the gym payment list below */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+                <div className="bg-white rounded-lg shadow p-6">
+                    <p className="text-sm text-gray-600">Trainer Commission</p>
+                    <p className="text-2xl font-bold">₹{(apiStats.totalTrainerCommission ?? 0).toFixed(2)}</p>
+                    <p className="text-xs text-gray-500">Platform share of paid trainer sessions</p>
+                </div>
+                <div className="bg-white rounded-lg shadow p-6">
+                    <p className="text-sm text-gray-600">Paid to Trainers</p>
+                    <p className="text-2xl font-bold">₹{(apiStats.totalTrainerEarnings ?? 0).toFixed(2)}</p>
+                    <p className="text-xs text-gray-500">After commission</p>
+                </div>
+                <div className="bg-white rounded-lg shadow p-6">
+                    <p className="text-sm text-gray-600">Paid Trainer Sessions</p>
+                    <p className="text-2xl font-bold">{apiStats.totalTrainerTransactions ?? 0}</p>
+                    <p className="text-xs text-gray-500">
+                        Total commission (gyms + trainers): ₹{(stats.overallAdminEarnings + (apiStats.totalTrainerCommission ?? 0)).toFixed(2)}
+                    </p>
                 </div>
             </div>
 

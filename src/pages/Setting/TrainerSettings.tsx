@@ -17,6 +17,10 @@ type TrainerSettingsApi = {
     minRedeemCoins: number;
     commissionPercentage: number;
     requestAcceptSeconds: number;
+    maxGyms: number;
+    maxDailyHours: number;
+    slotDaysAhead: number;
+    bookingDaysAhead: number;
     updatedAt: string | null;
 };
 
@@ -35,6 +39,10 @@ const FIELDS: Record<FieldKey, { label: string; min: number; max: number; intege
     minRedeemCoins: { label: 'Minimum coins to convert', min: 1, max: 1000000, integer: true },
     commissionPercentage: { label: 'Commission', min: 0, max: 100, integer: false },
     requestAcceptSeconds: { label: 'Request accept time', min: 15, max: 600, integer: true },
+    maxGyms: { label: 'Gyms per trainer', min: 1, max: 20, integer: true },
+    maxDailyHours: { label: 'Working hours per day', min: 1, max: 16, integer: true },
+    slotDaysAhead: { label: 'Days ahead for slots', min: 1, max: 90, integer: true },
+    bookingDaysAhead: { label: 'Days ahead for bookings', min: 1, max: 30, integer: true },
 };
 
 const toForm = (s: TrainerSettingsApi): TrainerForm => ({
@@ -191,7 +199,7 @@ export default function TrainerSettings() {
                 <div>
                     <h1 className="text-2xl font-bold text-[#113354] dark:text-white">Trainer Coins & Commission</h1>
                     <p className="text-sm text-gray-500 mt-1">
-                        Coins only gym trainers earn, the platform's share of their payments, and how long users' requests stay open.
+                        Coins only gym trainers earn, the platform's share of their payments, schedule limits, and how long users' requests stay open.
                         {updatedAt && <> Last saved {new Date(updatedAt).toLocaleString()}.</>}
                     </p>
                 </div>
@@ -295,6 +303,42 @@ export default function TrainerSettings() {
                                 'Enter a value from 0 to 100.'
                             )}
                         </p>
+                    </div>
+                </Section>
+
+                <Section
+                    title="Schedule limits"
+                    hint="Apply to new changes only: a trainer already above a lower limit keeps what they have, but can't add more until they are under it."
+                >
+                    <div className="grid sm:grid-cols-2 gap-4">
+                        <NumberField
+                            label="Gyms per trainer"
+                            suffix="gyms"
+                            value={form.maxGyms}
+                            onChange={setField('maxGyms')}
+                            helper="How many gyms a trainer can pick (1 to 20)."
+                        />
+                        <NumberField
+                            label="Working hours per day"
+                            suffix="hours"
+                            value={form.maxDailyHours}
+                            onChange={setField('maxDailyHours')}
+                            helper="Slots and booked sessions together, across all gyms (1 to 16)."
+                        />
+                        <NumberField
+                            label="Days ahead for slots"
+                            suffix="days"
+                            value={form.slotDaysAhead}
+                            onChange={setField('slotDaysAhead')}
+                            helper="How far ahead trainers can add availability (1 to 90)."
+                        />
+                        <NumberField
+                            label="Days ahead for bookings"
+                            suffix="days"
+                            value={form.bookingDaysAhead}
+                            onChange={setField('bookingDaysAhead')}
+                            helper="How far ahead users can book a trainer (1 to 30)."
+                        />
                     </div>
                 </Section>
 

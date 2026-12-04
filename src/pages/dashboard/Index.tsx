@@ -13,6 +13,9 @@ interface DashboardApiResponse {
         };
         members: number;
         revenue: number;
+        // Platform commission split: gym payments vs trainer sessions (added 2026-12-04)
+        revenueBreakdown?: { gym: number; trainer: number };
+        trainerSessions?: { paid: number; paidToTrainers: number };
         weeklyVisits: number[];
         recentGyms: {
             _id: string;
@@ -211,6 +214,12 @@ export default function Component() {
                                 <p className="text-4xl font-extrabold text-green-700 group-hover:text-green-800 transition-colors duration-300 leading-tight"> {data?.revenue ?? 0}</p>
                             </div>
                             <p className="text-xs text-gray-500 mt-2 tracking-wide font-medium">Total Earnings</p>
+                            {data?.revenueBreakdown && (
+                                <p className="text-xs text-gray-600 mt-1">
+                                    Gyms ₹{data.revenueBreakdown.gym.toLocaleString('en-IN')} · Trainers ₹{data.revenueBreakdown.trainer.toLocaleString('en-IN')}
+                                    {data.trainerSessions ? ` (${data.trainerSessions.paid} sessions)` : ''}
+                                </p>
+                            )}
                         </div>
                     </div>
                     {/* Total Members */}
